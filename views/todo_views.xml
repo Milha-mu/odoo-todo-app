@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_todo_task_tree" model="ir.ui.view">
+        <field name="name">todo.task.tree</field>
+        <field name="model">todo.task</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <!--                <field name="is_completed"/>-->
+                <field name="assigned_to"/>
+                <field name="priority"/>
+                <field name="deadline"/>
+                <field name="urgency_reason" invisible="priority != 'high'"/>
+                <field name="completion_date"/>
+                <button name="action_mark_done" string="Mark Done" type="object" class="btn-primary"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_todo_task_form" model="ir.ui.view">
+        <field name="name">todo.task.form</field>
+        <field name="model">todo.task</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="is_completed"/>
+                            <field name="deadline" string="Deadline"/>
+                            <field name="priority" string="Priority"/>
+                            <field name="urgency_reason" invisible="priority != 'high'"/>
+                            <field name="assigned_to"/>
+                            <field name="assigned_date"/>
+                            <!--                            <field name="completion_percentage" widget="progressbar"/>-->
+                        </group>
+
+                        <group>
+                            <!--                            <field name="image" widget="image" class="oe_avatar"/>-->
+                            <!--                            <field name="color" widget="color"/>-->
+                            <field name="completion_date"/>
+                            <field name="time_estimated"/>
+                            <field name="time_actual"/>
+                            <field name="category_id"/>
+                            <field name="tag_ids" widget="many2many_tags"/>
+                            <field name="description" string="Description"/>
+                        </group>
+                    </group>
+
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+<!--                    <field name="activity_ids" widget="mail_activity"/>-->
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_todo_task_kanban" model="ir.ui.view">
+        <field name="name">todo.task.kanban</field>
+        <field name="model">todo.task</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="is_completed">
+                <field name="is_completed"/>
+                <field name="priority"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click"
+                             style="padding:10px; margin:5px; border:1px solid #ccc; border-radius:5px;">
+                            <strong>
+                                <field name="name"/>
+                            </strong>
+                            <div>Priority:
+                                <field name="priority"/>
+                            </div>
+                            <div>Assigned:
+                                <field name="assigned_to"/>
+                            </div>
+                            <div>Deadline:
+                                <field name="deadline"/>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <!--    Search View-->
+    <record id="view_todo_task_search" model="ir.ui.view">
+        <field name="name">todo.task.search</field>
+        <field name="model">todo.task</field>
+        <field name="arch" type="xml">
+            <search>
+                <filter name="completed" string="Completed" domain="[('is_completed', '=', True)]"/>
+                <filter name="incomplete" string="To Do" domain="[('is_completed', '=', False)]"/>
+                <filter name="high_priority" string="High Priority" domain="[('priority', '=', 'high')]"/>
+                <filter name="medium_priority" string="Medium Priority" domain="[('priority', '=', 'medium')]"/>
+            </search>
+        </field>
+    </record>
+    <!-- First create the Window Action -->
+    <record id="action_todo_task" model="ir.actions.act_window">
+        <field name="name">Todo Tasks</field>
+        <field name="res_model">todo.task</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first todo task!
+            </p>
+        </field>
+    </record>
+
+    <!-- 1. REPORTS ACTION -->
+
+    <record id="action_todo_report" model="ir.actions.act_window">
+        <field name="name">Todo Reports</field>
+        <field name="res_model">todo.task</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="domain">[('is_completed', '=', True)]</field>
+        <field name="context">{
+            'search_default_completed': 1,
+            'group_by': 'priority'
+            }
+        </field>
+        <field name="help" type="html">
+            <p>View completed task reports</p>
+        </field>
+    </record>
+
+    <!-- 2. STATISTICS ACTION -->
+
+    <record id="action_todo_stats" model="ir.actions.act_window">
+        <field name="name">Todo Statistics</field>
+        <field name="res_model">todo.task</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="view_id" ref="view_todo_task_kanban"/>
+        <field name="context">{'group_by': 'priority'}</field>
+        <field name="help" type="html">
+            <p>View task statistics by priority</p>
+        </field>
+    </record>
+
+    <!-- Then create the Menu Items -->
+    <!-- Main Top Level Menu -->
+    <menuitem
+            id="menu_todo_root"
+            name="Todo App"
+            sequence="10"
+    />
+
+    <!-- Sub Menu Item that opens the Todo Tasks -->
+    <menuitem
+            id="menu_todo_tasks"
+            name="My Tasks"
+            parent="menu_todo_root"
+            action="action_todo_task"
+            sequence="10"
+    />
+
+    <!-- Another Sub Menu Example -->
+    <menuitem
+            id="menu_todo_report"
+            name="Reports"
+            parent="menu_todo_root"
+            action="action_todo_report"
+            sequence="20"
+    />
+
+    <!-- Child Menu under Reports -->
+    <menuitem
+            id="menu_todo_stats"
+            name="Statistics"
+            parent="menu_todo_report"
+            action="action_todo_stats"
+            sequence="10"
+    />
+</odoo>
